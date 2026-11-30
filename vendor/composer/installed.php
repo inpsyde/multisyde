@@ -3,7 +3,7 @@
         'name' => 'syde/multisyde',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '1220ec44ef89efc4e2f07efbc9904ebbe3055648',
+        'reference' => 'e795f68d543cd8d956f2718fe5a8d7ff27fa0d9a',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'syde/multisyde' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '1220ec44ef89efc4e2f07efbc9904ebbe3055648',
+            'reference' => 'e795f68d543cd8d956f2718fe5a8d7ff27fa0d9a',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
