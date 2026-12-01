@@ -3,8 +3,8 @@
  * Plugin Name:       MultiSyde
  * Plugin URI:        https://github.com/inpsyde/multisyde
  * Description:       A WordPress plugin that explores potential improvements for WordPress Multisite.
- * Version: 1.3.0+main.eba7a40
- * SHA: eba7a40b3d3060a56189193b85ed425445eb8afd
+ * Version: 1.3.0+main.7fb798c
+ * SHA: 7fb798cbe54e8ab399f9fae438087e14b4791afb
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Syde
