@@ -39,6 +39,98 @@ final class TestFeature extends UnitTestCase {
 	}
 
 	/**
+	 * Restores the global rewrite object.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		unset( $GLOBALS['wp_rewrite'] );
+
+		parent::tearDown();
+	}
+
+	/**
+	 * A rewrite object as WordPress builds it before the module loads.
+	 *
+	 * @param string $structure The permalink structure it read.
+	 *
+	 * @return \Mockery\MockInterface&\WP_Rewrite
+	 */
+	private function rewrite( string $structure ) {
+		$rewrite                      = \Mockery::mock( \WP_Rewrite::class );
+		$rewrite->permalink_structure = $structure;
+		$rewrite->extra_rules         = array( 'shop/?$' => 'index.php?shop=1' );
+		$rewrite->non_wp_rules        = array( 'feed.xml$' => 'feed.php' );
+		$rewrite->endpoints           = array( array( 1, 'orders', 'orders' ) );
+
+		return $rewrite;
+	}
+
+	/**
+	 * Test that the rewrite object picks up the structure without /blog.
+	 *
+	 * @covers Feature::sync_rewrite
+	 *
+	 * @return void
+	 */
+	public function test_sync_rewrite_reinitialises_with_cleaned_structure(): void {
+		$rewrite = $this->rewrite( '/blog/%postname%/' );
+		$rewrite->shouldReceive( 'init' )->once()->andReturnUsing(
+			static function () use ( $rewrite ): void {
+				$rewrite->permalink_structure = '/%postname%/';
+				$rewrite->extra_rules         = array();
+				$rewrite->non_wp_rules        = array();
+				$rewrite->endpoints           = array();
+			}
+		);
+
+		$GLOBALS['wp_rewrite'] = $rewrite; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- stands in for the object WordPress builds.
+		Functions\when( 'get_option' )->justReturn( '/%postname%/' );
+
+		Feature::sync_rewrite();
+
+		$this->assertSame( '/%postname%/', $rewrite->permalink_structure );
+		$this->assertSame( array( 'shop/?$' => 'index.php?shop=1' ), $rewrite->extra_rules );
+		$this->assertSame( array( 'feed.xml$' => 'feed.php' ), $rewrite->non_wp_rules );
+		$this->assertSame( array( array( 1, 'orders', 'orders' ) ), $rewrite->endpoints );
+	}
+
+	/**
+	 * Test that nothing happens when the structures already match.
+	 *
+	 * @covers Feature::sync_rewrite
+	 *
+	 * @return void
+	 */
+	public function test_sync_rewrite_skips_matching_structure(): void {
+		$rewrite = $this->rewrite( '/%postname%/' );
+		$rewrite->shouldNotReceive( 'init' );
+
+		$GLOBALS['wp_rewrite'] = $rewrite; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- stands in for the object WordPress builds.
+		Functions\when( 'get_option' )->justReturn( '/%postname%/' );
+
+		Feature::sync_rewrite();
+
+		$this->assertSame( '/%postname%/', $rewrite->permalink_structure );
+	}
+
+	/**
+	 * Test that nothing happens before WordPress builds the rewrite object.
+	 *
+	 * @covers Feature::sync_rewrite
+	 *
+	 * @return void
+	 */
+	public function test_sync_rewrite_without_rewrite_object(): void {
+		unset( $GLOBALS['wp_rewrite'] );
+		Functions\expect( 'get_option' )->never();
+
+		Feature::sync_rewrite();
+
+		$this->assertNull( $GLOBALS['wp_rewrite'] ?? null );
+	}
+
+	/**
 	 * Test that /blog prefix is removed on main site in multisite.
 	 *
 	 * @covers Feature::remove_blog_prefix

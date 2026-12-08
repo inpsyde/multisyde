@@ -19,6 +19,10 @@ The module hooks into two WordPress filters:
 1. `sanitize_option_permalink_structure` - Cleans the permalink structure when it's saved
 2. `option_permalink_structure` - Cleans the permalink structure when it's retrieved
 
+Modules load on `init`, but WordPress builds `$wp_rewrite` earlier. The module therefore re-initialises `$wp_rewrite` once with the cleaned structure, so rewrite rules and links agree. Extra rules, non-WP rules and endpoints that plugins registered before are kept.
+
+If the main site still has rules with `/blog` from before, flush them once, for example with `wp rewrite flush --url=<main site>`.
+
 ## Disabling the Feature
 
 If you need to disable the permalink cleanup feature, add this code to your theme's `functions.php` or a custom plugin **after** the feature has been initialized:
